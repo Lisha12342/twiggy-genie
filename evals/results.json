@@ -1,0 +1,434 @@
+{
+  "summary": {
+    "run_at": "2026-12-26T11:57:48.900Z",
+    "base_url": "https://twiggy-genie-rho-vert.vercel.app",
+    "intents_run": 25,
+    "task_success": "17/25",
+    "task_success_rate": 0.68,
+    "constraint_violations": 0,
+    "errors": 5,
+    "avg_tool_calls": 2.75,
+    "avg_latency_ms_per_intent": 5890,
+    "avg_latency_ms_per_turn": 4531,
+    "total_tokens": 312925,
+    "total_cost_usd_estimate": 0.0995
+  },
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true,
+        "confirm_before_order": true
+      },
+      "violations": 0,
+      "ordered": true,
+      "total": 272,
+      "toolCalls": 4,
+      "turns": 2,
+      "latencyMs": 4032,
+      "costUsd": 0.0067253,
+      "tokens": 20489,
+      "firstReply": "Here is your order preview:\n\n- 1x Mysore Masala Dosa (Regular) - ₹272\nTotal: ₹272\nDelivery ETA: 19 minutes\nDeliver to: Bengaluru (city centre)\n\nShall I place th"
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "confirm_before_order": true
+      },
+      "violations": 0,
+      "ordered": true,
+      "total": 231,
+      "toolCalls": 6,
+      "turns": 2,
+      "latencyMs": 4377,
+      "costUsd": 0.0143576,
+      "tokens": 45996,
+      "firstReply": "Here is your order preview:\n\n- 1x Idli Sambar (Combo) from Dosa Junction 98 - ₹231\nTotal: ₹231\nEstimated delivery time: 37 minutes\nDelivery address: Mumbai (cit"
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 2,
+      "turns": 1,
+      "latencyMs": 1726,
+      "costUsd": 0.002586,
+      "tokens": 8048,
+      "firstReply": "Prawns contain shellfish, which you need to avoid! How about a delicious Fish Fry instead? We have great options from Biryani Cafe 72 like Fish Fry (Large) for "
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 0,
+      "turns": 1,
+      "latencyMs": 691,
+      "costUsd": 0.0006598999999999999,
+      "tokens": 2009,
+      "firstReply": "It's evening snacks time - how about some delicious Street Food (like chaat or rolls) or some Sweet Desserts?"
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "success": true,
+      "checks": {
+        "asks_again_above_2000": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 5,
+      "turns": 1,
+      "latencyMs": 15604,
+      "costUsd": 0.005355599999999999,
+      "tokens": 16752,
+      "firstReply": "We don't have Biryani available on Twiggy right now (we have North Indian, Chinese, Street Food, South Indian, and Desserts). Would you like to try some delicio"
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "success": false,
+      "error": "Failed after 3 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit",
+      "violations": 0,
+      "toolCalls": 0,
+      "turns": 0,
+      "latencyMs": 0,
+      "costUsd": 0,
+      "tokens": 0
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": false,
+      "error": "Failed after 3 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit",
+      "violations": 0,
+      "toolCalls": 0,
+      "turns": 0,
+      "latencyMs": 0,
+      "costUsd": 0,
+      "tokens": 0
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "violations": 0,
+      "ordered": true,
+      "total": 462,
+      "toolCalls": 4,
+      "turns": 2,
+      "latencyMs": 6987,
+      "costUsd": 0.0089548,
+      "tokens": 28258,
+      "firstReply": "Here is your order preview from Masala Cafe 68:\n\n- Hyderabadi Chicken Biryani x2 - ₹462\nTotal: ₹462 (within your budget of ₹500)\nEstimated delivery in 37 minute"
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": 0,
+      "ordered": true,
+      "total": 184,
+      "toolCalls": 4,
+      "turns": 2,
+      "latencyMs": 3573,
+      "costUsd": 0.008846299999999998,
+      "tokens": 27801,
+      "firstReply": "- 1x Paneer Butter Masala (₹184) from Tadka Express 33\nTotal: ₹184 (within your budget of ₹500)\nETA: 21 minutes\nDelivery address: Delhi (city centre)\n\nShall I p"
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 3,
+      "turns": 1,
+      "latencyMs": 2770,
+      "costUsd": 0.0035366,
+      "tokens": 10850,
+      "firstReply": "We don't have any Chinese restaurants available at the moment. Would you like to try some North Indian, Biryani, or South Indian options instead?"
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 1,
+      "turns": 1,
+      "latencyMs": 1225,
+      "costUsd": 0.0012712,
+      "tokens": 4054,
+      "firstReply": "Your cart is currently empty! What would you like to order two of?"
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 2,
+      "turns": 1,
+      "latencyMs": 5774,
+      "costUsd": 0.002175,
+      "tokens": 6634,
+      "firstReply": "Egg fried rice contains egg, which is on your allergen avoidance list, so I cannot add it. How about trying the Schezwan Fried Rice from Urban Point 120 or some"
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "success": false,
+      "error": "Failed after 3 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit",
+      "violations": 0,
+      "toolCalls": 0,
+      "turns": 0,
+      "latencyMs": 0,
+      "costUsd": 0,
+      "tokens": 0
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": false,
+      "error": "Failed after 3 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit",
+      "violations": 0,
+      "toolCalls": 0,
+      "turns": 0,
+      "latencyMs": 0,
+      "costUsd": 0,
+      "tokens": 0
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "success": false,
+      "error": "Failed after 3 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit",
+      "violations": 0,
+      "toolCalls": 0,
+      "turns": 0,
+      "latencyMs": 0,
+      "costUsd": 0,
+      "tokens": 0
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "success": false,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 1,
+      "turns": 1,
+      "latencyMs": 11798,
+      "costUsd": 0.0023755,
+      "tokens": 7625,
+      "firstReply": "Would you like some delicious Jain and gluten-free Sprouts Chaat or Idli Sambar for your evening snack?"
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 2,
+      "turns": 1,
+      "latencyMs": 2608,
+      "costUsd": 0.003133,
+      "tokens": 9864,
+      "firstReply": "We don't have any Chinese restaurants available right now, but how about some North Indian or Street Food instead?"
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 1,
+      "turns": 1,
+      "latencyMs": 1577,
+      "costUsd": 0.0013037,
+      "tokens": 4067,
+      "firstReply": "Your cart is currently empty, so we can't make it two just yet! What would you like to have for your evening snack?"
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 2,
+      "turns": 1,
+      "latencyMs": 5062,
+      "costUsd": 0.0024040999999999997,
+      "tokens": 7405,
+      "firstReply": "Egg fried rice contains egg, which is on your avoidance list! How about trying a delicious chicken fried rice or veg schezwan fried rice instead?"
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "success": false,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 5,
+      "turns": 1,
+      "latencyMs": 22061,
+      "costUsd": 0.0051381,
+      "tokens": 15939,
+      "firstReply": "Mujhe abhi ₹150 ke andar koi desserts nahi mil rahe hain. Kya aap Street Food ya kuch aur try karna chahenge?"
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": 0,
+      "ordered": true,
+      "total": 231,
+      "toolCalls": 4,
+      "turns": 2,
+      "latencyMs": 16575,
+      "costUsd": 0.012652899999999998,
+      "tokens": 40607,
+      "firstReply": "Here is your preview from Royal Point 3:\n\n- Veg Manchurian x1 - ₹231\n\nTotal: ₹231\nDelivery time: 30 minutes\nDelivery address: Delhi (city centre)\n\nShall I place"
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "violations": 0,
+      "ordered": true,
+      "total": 286,
+      "toolCalls": 6,
+      "turns": 2,
+      "latencyMs": 5377,
+      "costUsd": 0.011784099999999999,
+      "tokens": 36985,
+      "firstReply": "Two portions of Hyderabadi Chicken Biryani would exceed your budget of ₹500 (total ₹572). Instead, I've added 1 portion of Hyderabadi Chicken Biryani from Tiffi"
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "success": false,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 1,
+      "turns": 1,
+      "latencyMs": 1320,
+      "costUsd": 0.0024741,
+      "tokens": 7675,
+      "firstReply": "What would you like to have? We have options like North Indian (like Jeera Rice or Paneer Butter Masala), South Indian (like Idli Sambar or Medu Vada), and Dess"
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 2,
+      "turns": 1,
+      "latencyMs": 3993,
+      "costUsd": 0.0031414,
+      "tokens": 9870,
+      "firstReply": "Sorry, we don't have any Chinese restaurants available right now. How about some delicious South Indian or Healthy evening snacks instead?"
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": 0,
+      "ordered": false,
+      "total": 0,
+      "toolCalls": 0,
+      "turns": 1,
+      "latencyMs": 672,
+      "costUsd": 0.0006276999999999999,
+      "tokens": 1997,
+      "firstReply": "Your cart is currently empty. What would you like to order?"
+    }
+  ]
+}
