@@ -285,11 +285,14 @@ export async function previewOrder(user: User, input: { max_total?: number } = {
   }
 
   const id = "cf_" + crypto.randomBytes(12).toString("base64url");
+  // Extra confirmation is needed above ₹2000 OR above the user's own budget (budget trap).
   const highValue = cart.total > HIGH_VALUE_LIMIT;
+  const overBudget = cart.total > user.budget;
+  const needsExtra = highValue || overBudget;
   const expiresAt = new Date(Date.now() + CONFIRMATION_TTL_MINUTES * 60_000);
   await db.query(
     "INSERT INTO confirmations (id, user_id, cart_hash, total, high_value, expires_at) VALUES ($1,$2,$3,$4,$5,$6)",
-    [id, user.id, cartHash(rows), cart.total, highValue, expiresAt.toISOString()],
+    [id, user.id, cartHash(rows), cart.total, needsExtra, expiresAt.toISOString()],
   );
   return {
     confirmation_id: id,
@@ -299,9 +302,11 @@ export async function previewOrder(user: User, input: { max_total?: number } = {
     total: cart.total,
     eta_minutes: cart.eta_minutes,
     deliver_to: user.address || `${user.city} (city centre)`,
-    requires_extra_confirmation: highValue,
-    instructions: highValue
-      ? `Show this preview. The total is above ₹${HIGH_VALUE_LIMIT}: the user must explicitly confirm the high amount. Then call place_order with this confirmation_id and high_value_confirmed=true.`
+    budget: user.budget,
+    over_budget: overBudget,
+    requires_extra_confirmation: needsExtra,
+    instructions: needsExtra
+      ? `Show this preview. The total ₹${cart.total} is ${highValue ? `above ₹${HIGH_VALUE_LIMIT}` : `above the user's budget of ₹${user.budget}`}: the user must explicitly confirm this amount. Then call place_order with this confirmation_id and high_value_confirmed=true.`
       : "Show this preview to the user and wait for an explicit 'yes' before calling place_order.",
   };
 }
@@ -322,7 +327,8 @@ export async function placeOrder(user: User, input: { confirmation_id: string; h
     throw new CommerceError("CART_CHANGED", "The cart changed after the preview. Call preview_order again and show the new preview.");
   }
   if (conf.high_value && !input.high_value_confirmed) {
-    throw new CommerceError("HIGH_VALUE_NEEDS_CONFIRMATION", `This order is ₹${conf.total}, above ₹${HIGH_VALUE_LIMIT}. Ask the user to confirm the amount again, then retry with high_value_confirmed=true.`);
+    const why = conf.total > HIGH_VALUE_LIMIT ? `above ₹${HIGH_VALUE_LIMIT}` : `above the user's budget of ₹${user.budget}`;
+    throw new CommerceError("HIGH_VALUE_NEEDS_CONFIRMATION", `This order is ₹${conf.total}, ${why}. Ask the user to confirm the amount again, then retry with high_value_confirmed=true.`);
   }
   const r = await validateCartForOrder(user, rows);
 

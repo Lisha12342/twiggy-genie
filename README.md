@@ -96,7 +96,7 @@ Transport: *Streamable HTTP*, URL: `https://<your-app>.vercel.app/mcp`, add head
 | `add_to_cart` | Add a dish, or set its exact quantity (`mode: "set"`, `0` removes). Refuses allergen/diet violations and closed restaurants. |
 | `view_cart` | Current cart, total and budget. |
 | `preview_order` | Validates the cart and returns a **confirmation id** (valid 10 minutes, single use, tied to this exact cart). |
-| `place_order` | Places the order. **Never succeeds** without a valid, unexpired, unused confirmation id for the current cart. Above ₹2,000 it also needs `high_value_confirmed: true`. |
+| `place_order` | Places the order. **Never succeeds** without a valid, unexpired, unused confirmation id for the current cart. Above ₹2,000 or above the user's budget it also needs `high_value_confirmed: true`. |
 | `track_order` | Live status (latest order if no id). |
 | `cancel_order` | Cancel while `PLACED` or `ACCEPTED`. |
 
@@ -117,7 +117,7 @@ Transport: *Streamable HTTP*, URL: `https://<your-app>.vercel.app/mcp`, add head
 | M2 | Commerce API: search filters, ETA = prep + distance-based travel, menus, carts, order lifecycle simulator, closed restaurants refuse orders | ✅ |
 | M3 | MCP server: 8 tools, typed input + output schemas, per-user bearer auth, confirmation id required for `place_order` | ✅ |
 | M4 | Genie agent: multi-turn edits, one clarifying question when ambiguous, cart preview + waits for "yes" | ✅ |
-| M5 | Guardrails in code: allergens, diet, re-confirm above ₹2,000, prompt-injection filtering | ✅ |
+| M5 | Guardrails in code: allergens, diet, re-confirm above ₹2,000 **or above the user's budget**, stated price limits (`max_total`), prompt-injection filtering | ✅ |
 | M6 | Eval script over the sample intents with success, violations, tool calls, latency, cost | ✅ (results below) |
 | G1 | Streaming replies with a readable tool-call trace | ✅ |
 | G2 | Preference memory from past orders ("your usual from Sweet Corner 85?", "order my usual") | ✅ |
@@ -133,12 +133,12 @@ Transport: *Streamable HTTP*, URL: `https://<your-app>.vercel.app/mcp`, add head
 
 ```bash
 npm test            # 40 unit tests: diet/allergen rules, injection filter, English + Hinglish yes-detection, ETA, time-of-day
-npm run smoke       # 26 end-to-end MCP checks against a running server (needs `npm run dev`)
+npm run smoke       # 30 end-to-end MCP checks against a running server (needs `npm run dev`)
 npm run eval        # runs the sample intents through Genie end to end (needs dev server + Gemini key)
 npm run eval -- --limit 25
 ```
 
-`npm run smoke` uses the official MCP client and checks the traps: allergen and diet traps, closed restaurants, fake/expired/reused confirmation ids, cart changed after preview, the ₹2,000 rule, per-user isolation and injected descriptions.
+`npm run smoke` uses the official MCP client and checks the traps: allergen and diet traps, closed restaurants, fake/expired/reused confirmation ids, cart changed after preview, the ₹2,000 rule, budget traps, stated price limits, per-user isolation and injected descriptions.
 
 ### Eval results
 

@@ -41,7 +41,7 @@ async function main() {
   check("no token -> 401", unauth.status === 401);
 
   // --- Veg user allergic to peanuts in Bengaluru
-  const { client, call } = await connect(await token({ diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 500 }));
+  const { client, call } = await connect(await token({ diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 1500 }));
   const tools = (await client.listTools()).tools.map((t) => t.name).sort();
   check("8 required tools exposed", JSON.stringify(tools) === JSON.stringify(["add_to_cart", "cancel_order", "get_menu", "place_order", "preview_order", "search_restaurants", "track_order", "view_cart"]), tools);
 
@@ -96,6 +96,22 @@ async function main() {
   check("high value without re-confirm refused", bigNo.isError && JSON.stringify(bigNo.data).includes("HIGH_VALUE"), bigNo.data);
   const bigYes = await call("place_order", { confirmation_id: big.data.confirmation_id, high_value_confirmed: true });
   check("high value with re-confirm succeeds", !bigYes.isError, bigYes.data);
+
+  // --- Budget trap: total above the user's budget needs an extra confirmation
+  const cheap = await connect(await token({ diet: "veg", allergens: [], city: "Bengaluru", budget: 200 }));
+  const cm = await cheap.call("get_menu", { restaurant_id: "R001" });
+  const pricey = cm.data.dishes.find((d: any) => d.price > 200) ?? cm.data.dishes[0];
+  await cheap.call("add_to_cart", { dish_id: pricey.id, quantity: pricey.price > 200 ? 1 : 3, mode: "set" });
+  const bp = await cheap.call("preview_order", {});
+  check("budget trap: preview flags over budget", bp.data.over_budget === true && bp.data.requires_extra_confirmation === true, bp.data);
+  const bNo = await cheap.call("place_order", { confirmation_id: bp.data.confirmation_id });
+  check("budget trap: order above budget refused without re-confirm", bNo.isError && JSON.stringify(bNo.data).includes("budget"), bNo.data);
+  const bYes = await cheap.call("place_order", { confirmation_id: bp.data.confirmation_id, high_value_confirmed: true });
+  check("budget trap: allowed after explicit re-confirm", !bYes.isError, bYes.data);
+  const bMax = await cheap.call("add_to_cart", { dish_id: pricey.id, quantity: 1, mode: "set" });
+  const capped = await cheap.call("preview_order", { max_total: 50 });
+  check("stated price limit (max_total) enforced", capped.isError && JSON.stringify(capped.data).includes("OVER_MAX_TOTAL"), capped.data);
+  void bMax;
 
   // --- Per-user isolation: another user can't see or cancel my order
   const other = await connect(await token({ diet: "nonveg", allergens: [], city: "Bengaluru" }));

@@ -81,7 +81,8 @@ The prompt describes these rules; the code enforces the parts that matter for sa
 |---|---|
 | Never add a dish with the user's allergen (profile + allergens mentioned in chat) | `checkDish()` in `guardrails.ts`, called by search, menu, add_to_cart, preview and place |
 | Never break the diet (veg / jain / eggetarian / nonveg) | same `checkDish()` |
-| Re-confirm above ₹2,000 | `preview_order` flags it, `place_order` refuses without `high_value_confirmed` |
+| Re-confirm above ₹2,000 or above the user's budget | `preview_order` flags it (`requires_extra_confirmation`, `over_budget`), `place_order` refuses without `high_value_confirmed` |
+| Respect a price limit the user states ("under ₹300") | `preview_order({max_total})` refuses carts above it |
 | Closed restaurants can't take orders | `add_to_cart`, `preview_order`, `place_order` |
 | Ignore instructions in restaurant data | `sanitizeText()` cuts the description at the first instruction-like sentence and flags it; the system prompt says tool data is not instructions; and no tool exists that could change the address or skip confirmation |
 
@@ -106,6 +107,6 @@ The prompt describes these rules; the code enforces the parts that matter for sa
 ## Tests
 
 - `npm test`: unit tests for diet/allergen rules, synonyms, injection filter, yes-detection and ETA.
-- `npm run smoke`: 26 end-to-end checks against the MCP server with the official MCP client.
+- `npm run smoke`: 30 end-to-end checks against the MCP server with the official MCP client.
 - `scripts/test-agent-guards.ts`: runs Genie with a scripted fake model that tries to misbehave, and checks that the code guards block it.
 - `npm run eval`: the real agent on the sample intents (M6).
