@@ -126,7 +126,8 @@ Transport: *Streamable HTTP*, URL: `https://twiggy-genie-rho-vert.vercel.app/mcp
 | Bonus | **Hinglish**: understands and replies in Hinglish ("ek paneer roll bhej do", "haan, order kar do"); Hinglish yes/no is also understood by the code-level confirmation check | ✅ |
 | Bonus | **Suggestions by time of day**: Genie knows the time in India and suggests breakfast / lunch / snacks / dinner / late-night options; suggestion chips change with the time | ✅ |
 | Bonus | **Voice ordering**: 🎤 speech in (browser speech recognition, English-India or Hindi) and 🔊 Genie reads replies aloud (works in Chrome/Edge) | ✅ |
-| Bonus | Group orders, weather-based suggestions | ❌ not done |
+| Bonus | Weather-based suggestions: live weather for the user's city (Open-Meteo, no key, cached 15 min, skipped quietly if unavailable) shapes Genie's suggestions and adds a chip like "It's raining in Mumbai 🌧️ suggest something hot" | ✅ |
+| Bonus | Group orders | ❌ not done (would need a shared cart with several users under one confirmation id; skipped to keep the cart simple and safe) |
 
 ---
 
@@ -189,7 +190,7 @@ Latest run against the live app. Full per-intent table: [evals/results.md](./eva
 - Added a budget-trap rule (orders above the user's budget need re-confirmation) after reviewing the hidden-test list in the brief.
 
 **Decisions I made without AI**
-- Which bonus features to build (Hinglish, time-of-day suggestions, voice, "my usual") and which to skip (weather, group orders).
+- Which bonus features to build (Hinglish, time-of-day suggestions, voice, "my usual") and which to skip (group orders). Added weather suggestions last, using a free no-key API so it adds no secrets.
 - The look of the app (genie logo, green + saffron colours) and the test account.
 - Hosting choices: Vercel for the app, Neon for Postgres.
 

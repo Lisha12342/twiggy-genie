@@ -56,7 +56,14 @@ export default function Genie({ user }: { user: User }) {
   const bottom = useRef<HTMLDivElement>(null);
   const busy = status === "submitted" || status === "streaming";
   const [suggestions, setSuggestions] = useState<string[]>([]);
-  useEffect(() => setSuggestions(suggestionsForNow()), []);
+  useEffect(() => {
+    setSuggestions(suggestionsForNow());
+    // Bonus: weather-based suggestion chip (skipped quietly if weather is unavailable).
+    fetch("/api/weather")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.suggestion?.chip && setSuggestions((s) => [d.suggestion.chip, ...s.filter((x) => x !== d.suggestion.chip)]))
+      .catch(() => {});
+  }, []);
 
   // ---- Voice (bonus): speech in via the browser's SpeechRecognition, speech out via speechSynthesis.
   const [listening, setListening] = useState(false);

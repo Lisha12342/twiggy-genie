@@ -90,6 +90,7 @@ The prompt describes these rules; the code enforces the parts that matter for sa
 
 - **User location = city centre.** We don't geocode street addresses, so ETA uses the distance from the restaurant to the city centre. Easy to swap for a geocoded lat/lng later.
 - **Rider speed is a constant 20 km/h**, distance is straight-line (haversine), not road distance.
+- **Weather is optional**: Genie reads live weather from Open-Meteo (2.5 s timeout, 15-minute cache per city). If it fails, Genie just leaves weather out. Weather only changes suggestions, never the diet, allergen or budget rules.
 - **Order simulator is time-based**, not a background job: status is computed from `placed_at` whenever the order is read, and saved. This works on serverless hosting where background timers don't survive.
 - **Open/closed uses the dataset's `is_open` flag**, not `open_hours`, so test results don't depend on the time of day.
 - **Stateless MCP**: a new MCP server object per request (no sessions). Simple and serverless friendly; we don't need server-pushed notifications.

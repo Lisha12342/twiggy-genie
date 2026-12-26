@@ -20,6 +20,7 @@ import { convertToModelMessages, generateText, stepCountIs, streamText, type Lan
 import type { User } from "./auth";
 import { isAffirmative, HIGH_VALUE_LIMIT } from "./guardrails";
 import { recentOrdersSummary } from "./commerce";
+import { getWeather, weatherIdea, type Weather } from "./weather";
 
 export const MODEL_ID = process.env.GENIE_MODEL || "gemini-3.5-flash-lite";
 const MAX_STEPS = 12;
@@ -41,11 +42,13 @@ export function mealContext(now = new Date()) {
   return { time, meal: "late-night food", ideas: "light options or Desserts that arrive fast" };
 }
 
-function systemPrompt(user: User, pastOrders: string[] = []) {
+function systemPrompt(user: User, pastOrders: string[] = [], weather: Weather | null = null) {
   const m = mealContext();
+  const wi = weather ? weatherIdea(weather) : null;
   return `You are Genie, the friendly food-ordering assistant of Twiggy (a food delivery app).
 
 RIGHT NOW: it is ${m.time} in India, so it's ${m.meal} time. Good ${m.meal} ideas: ${m.ideas}.
+WEATHER: ${wi ? `it's ${wi.label}. Weather idea: ${wi.ideas}.` : "unknown (don't mention weather)"}
 PAST ORDERS (most recent first): ${pastOrders.length ? pastOrders.join(" | ") : "none yet"}
 
 USER PROFILE (enforced by the server too):
@@ -71,7 +74,8 @@ HOW TO WORK
      Do you want to confirm this amount?" and only after a yes call place_order with high_value_confirmed=true.
      Prefer suggesting cheaper options first when the user did not ask for something expensive.
    - If place_order fails because the cart changed or the id expired, call preview_order again and ask again.
-7. Suggestions: ONLY when the user gives no food preference at all (e.g. "what should I eat?", "suggest something",
+7. Suggestions (use BOTH the time of day and the WEATHER line, and mention the weather in one short phrase if known):
+   ONLY when the user gives no food preference at all (e.g. "what should I eat?", "suggest something",
    "I'm hungry"), ask ONE question offering 2-3 options that fit the time of day (and their usual, if any), e.g.
    "It's dinner time - biryani, a North Indian meal, or your usual Masala Dosa from Sweet Corner 85?".
    If the user gives ANY preference (a dish, cuisine, diet word like "jain"/"veg", allergy, spice, price limit or time limit,
@@ -144,11 +148,11 @@ export interface GenieInput {
 
 /** Streaming version used by the Genie chat page. */
 export async function streamGenie({ user, token, baseUrl, messages, model }: GenieInput): Promise<Response> {
-  const pastOrders = await recentOrdersSummary(user);
+  const [pastOrders, weather] = await Promise.all([recentOrdersSummary(user), getWeather(user.city)]);
   const { client, tools } = await buildTools(token, baseUrl, lastUserText(messages));
   const result = streamText({
     model: model ?? google(MODEL_ID),
-    system: systemPrompt(user, pastOrders),
+    system: systemPrompt(user, pastOrders, weather),
     messages: await convertToModelMessages(messages),
     tools,
     stopWhen: stepCountIs(MAX_STEPS),
@@ -168,12 +172,12 @@ export async function streamGenie({ user, token, baseUrl, messages, model }: Gen
 /** Non-streaming version used by the eval script (returns text + tool calls + usage). */
 export async function runGenieOnce({ user, token, baseUrl, messages, model }: GenieInput) {
   const started = Date.now();
-  const pastOrders = await recentOrdersSummary(user);
+  const [pastOrders, weather] = await Promise.all([recentOrdersSummary(user), getWeather(user.city)]);
   const { client, tools } = await buildTools(token, baseUrl, lastUserText(messages));
   try {
     const result = await generateText({
       model: model ?? google(MODEL_ID),
-      system: systemPrompt(user, pastOrders),
+      system: systemPrompt(user, pastOrders, weather),
       messages: await convertToModelMessages(messages),
       tools,
       stopWhen: stepCountIs(MAX_STEPS),
