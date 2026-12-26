@@ -407,3 +407,17 @@ export async function listOrders(user: User) {
   const rows = await db.query<OrderRow>("SELECT * FROM orders WHERE user_id = $1 ORDER BY placed_at DESC LIMIT 20", [user.id]);
   return rows.map((o) => publicOrder(o, simulate(o)));
 }
+
+/** Short summary of the user's last few orders, so Genie can offer "your usual from X?" (preference memory). */
+export async function recentOrdersSummary(user: User): Promise<string[]> {
+  const db = await getDb();
+  const rows = await db.query<{ name: string; restaurant_id: string; items: any }>(
+    `SELECT r.name, o.restaurant_id, o.items FROM orders o JOIN restaurants r ON r.id = o.restaurant_id
+     WHERE o.user_id = $1 AND o.status <> 'CANCELLED' ORDER BY o.placed_at DESC LIMIT 3`,
+    [user.id],
+  );
+  return rows.map((o) => {
+    const items = (typeof o.items === "string" ? JSON.parse(o.items) : o.items) as { name: string; quantity: number; dish_id: string }[];
+    return `${o.name} (${o.restaurant_id}): ${items.map((i) => `${i.quantity}x ${i.name} [${i.dish_id}]`).join(", ")}`;
+  });
+}

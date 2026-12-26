@@ -29,7 +29,7 @@ export default function ProfileFields({ value, onChange }: { value: ProfileForm;
       <label>Allergies</label>
       <div className="chips">
         {ALLERGENS.map((a) => (
-          <button type="button" key={a} className="chip" onClick={() => toggle(a)} style={value.allergens.includes(a) ? { background: "#fc6b03", color: "#fff" } : undefined}>
+          <button type="button" key={a} className="chip" onClick={() => toggle(a)} style={value.allergens.includes(a) ? { background: "#1f7a4d", color: "#fff" } : undefined}>
             {a.replace("_", " ")}
           </button>
         ))}

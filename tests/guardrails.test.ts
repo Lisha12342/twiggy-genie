@@ -68,3 +68,8 @@ describe("ETA", () => {
     expect(etaMinutes(15, r, "Bengaluru")).toBe(15 + 30);
   });
 });
+
+describe("Hinglish yes/no (bonus)", () => {
+  it.each(["haan", "haan, order kar do", "theek hai", "ji haan", "order kar do", "chalega"])("'%s' is a yes", (t) => expect(isAffirmative(t)).toBe(true));
+  it.each(["nahi", "abhi mat karo", "ruko", "haan but change it"])("'%s' is not a yes", (t) => expect(isAffirmative(t)).toBe(false));
+});

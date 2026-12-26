@@ -36,7 +36,7 @@ You don't need to install a database locally. If `DATABASE_URL` is empty, the ap
 |---|---|---|
 | `GOOGLE_GENERATIVE_AI_API_KEY` | yes (for Genie) | Free Gemini key from https://aistudio.google.com/apikey |
 | `DATABASE_URL` | on Vercel | Postgres URL (Neon). Empty = local PGlite |
-| `GENIE_MODEL` | no | Default `gemini-2.5-flash` |
+| `GENIE_MODEL` | no | Default `gemini-3.5-flash-lite` |
 | `SIM_STEP_SECONDS` | no | Order status advances every N seconds (default 30) |
 
 ---
@@ -120,16 +120,19 @@ Transport: *Streamable HTTP*, URL: `https://<your-app>.vercel.app/mcp`, add head
 | M5 | Guardrails in code: allergens, diet, re-confirm above ₹2,000, prompt-injection filtering | ✅ |
 | M6 | Eval script over the sample intents with success, violations, tool calls, latency, cost | ✅ (results below) |
 | G1 | Streaming replies with a readable tool-call trace | ✅ |
-| G2 | Preference memory from past orders | ⚠️ partial: order history is visible and `track_order` returns the latest order |
+| G2 | Preference memory from past orders ("your usual from Sweet Corner 85?", "order my usual") | ✅ |
 | G3 | Live order tracking in the UI | ⚠️ polling every 5s (not SSE/WebSocket) |
-| Bonus | Voice, Hinglish, group orders, weather suggestions | ❌ not done |
+| Bonus | **Hinglish**: understands and replies in Hinglish ("ek paneer roll bhej do", "haan, order kar do"); Hinglish yes/no is also understood by the code-level confirmation check | ✅ |
+| Bonus | **Suggestions by time of day**: Genie knows the time in India and suggests breakfast / lunch / snacks / dinner / late-night options; suggestion chips change with the time | ✅ |
+| Bonus | **Voice ordering**: 🎤 speech in (browser speech recognition, English-India or Hindi) and 🔊 Genie reads replies aloud (works in Chrome/Edge) | ✅ |
+| Bonus | Group orders, weather-based suggestions | ❌ not done |
 
 ---
 
 ## Tests and evals
 
 ```bash
-npm test            # unit tests: diet/allergen rules, injection filter, yes-detection, ETA
+npm test            # 40 unit tests: diet/allergen rules, injection filter, English + Hinglish yes-detection, ETA, time-of-day
 npm run smoke       # 26 end-to-end MCP checks against a running server (needs `npm run dev`)
 npm run eval        # runs the sample intents through Genie end to end (needs dev server + Gemini key)
 npm run eval -- --limit 25

@@ -23,7 +23,8 @@ export default function SignupPage() {
 
   return (
     <main className="auth">
-      <h1 className="logo" style={{ fontSize: 32 }}>Create your account</h1>
+      <h1 className="logo" style={{ fontSize: 32 }}>🧞 Join Twiggy <span>Genie</span></h1>
+      <p className="tagline">Tell us how you eat once. Genie remembers it every time.</p>
       <form className="card" onSubmit={submit}>
         <label>Email</label>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />

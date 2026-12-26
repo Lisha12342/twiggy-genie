@@ -21,8 +21,8 @@ export default function LoginPage() {
 
   return (
     <main className="auth">
-      <h1 className="logo" style={{ fontSize: 32 }}>Twiggy Genie</h1>
-      <p className="muted">Order food just by chatting.</p>
+      <h1 className="logo" style={{ fontSize: 34 }}>🧞 Twiggy <span>Genie</span></h1>
+      <p className="tagline">Your food wish, granted. Just say it, in English or Hinglish.</p>
       <form className="card" onSubmit={submit}>
         <label>Email</label>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />

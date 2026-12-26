@@ -111,6 +111,7 @@ export function sanitizeText(text: string): { text: string; flagged: boolean } {
 export function isAffirmative(text: string): boolean {
   const t = text.trim().toLowerCase().replace(/[.!]+$/g, "");
   if (!t) return false;
-  if (/\b(no|not|don'?t|cancel|wait|stop|change|nahi|mat)\b/.test(t)) return false;
-  return /^(yes|y|yeah|yep|yup|sure|ok|okay|confirm|confirmed|go ahead|place it|place the order|place order|do it|haan|ha|han|ji|haan ji|yes please|yes,? place it|yes,? confirm|order it)\b/.test(t);
+  // "no" words in English and Hinglish always win (e.g. "nahi", "mat karo", "ruko").
+  if (/\b(no|not|don'?t|cancel|wait|stop|change|nahi|nahin|mat|ruko|rukiye)\b/.test(t)) return false;
+  return /^(yes|y|yeah|yep|yup|sure|ok|okay|confirm|confirmed|go ahead|place it|place the order|place order|do it|order it|yes please|yes,? place it|yes,? confirm|haan|haa|ha|han|ji|haan ji|ji haan|theek hai|thik hai|chalega|kar do|order kar do|bhej do|haan,? (order )?kar do|haan,? bhej do)\b/.test(t);
 }
