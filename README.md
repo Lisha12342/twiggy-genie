@@ -8,8 +8,8 @@ Twiggy is a food delivery app in 6 cities. This project gives it:
 2. **Twiggy MCP server**: a remote MCP server (Streamable HTTP) at `/mcp`, authenticated per user, with the 8 required tools.
 3. **Genie**: Twiggy's own web chat agent. It uses the **same MCP tools** (it connects to `/mcp` as an MCP client), streams replies, shows every tool call, and has a live cart panel.
 
-**Live app:** `https://<your-app>.vercel.app` (replace after deploying)
-**MCP endpoint:** `https://<your-app>.vercel.app/mcp`
+**Live app:** https://twiggy-genie-rho-vert.vercel.app
+**MCP endpoint:** `https://twiggy-genie-rho-vert.vercel.app/mcp` (Streamable HTTP, `Authorization: Bearer <token>`)
 
 ---
 
@@ -44,7 +44,7 @@ You don't need to install a database locally. If `DATABASE_URL` is empty, the ap
 ## Getting a test token (for MCP clients and automated tests)
 
 ```bash
-curl -X POST https://<your-app>.vercel.app/api/eval/token \
+curl -X POST https://twiggy-genie-rho-vert.vercel.app/api/eval/token \
   -H "content-type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 # -> {"token":"tw_...","user":{...}}
@@ -57,8 +57,9 @@ This creates a **fresh user** with that profile. Use the token as the MCP bearer
 
 ### Test logins
 
-- Create an account on `/signup` (any email + a password of 6+ characters), or
-- Use `POST /api/eval/token` as above for a ready-made user without a password.
+- **Demo account on the live app:** `demo@twiggy.app` / `twiggy123` (vegetarian, allergic to peanuts, Bengaluru)
+- Or create your own account on `/signup` (any email + a password of 6+ characters)
+- Or use `POST /api/eval/token` as above for a ready-made user without a password (this is what MCP clients and automated tests use)
 
 ---
 
@@ -68,7 +69,7 @@ This creates a **fresh user** with that profile. Use the token as the MCP bearer
 ```bash
 npx @modelcontextprotocol/inspector
 ```
-Transport: *Streamable HTTP*, URL: `https://<your-app>.vercel.app/mcp`, add header `Authorization: Bearer <token>`.
+Transport: *Streamable HTTP*, URL: `https://twiggy-genie-rho-vert.vercel.app/mcp`, add header `Authorization: Bearer <token>`.
 
 **Claude Desktop** (`claude_desktop_config.json`)
 ```json
@@ -76,7 +77,7 @@ Transport: *Streamable HTTP*, URL: `https://<your-app>.vercel.app/mcp`, add head
   "mcpServers": {
     "twiggy": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://<your-app>.vercel.app/mcp", "--header", "Authorization: Bearer <token>"]
+      "args": ["-y", "mcp-remote", "https://twiggy-genie-rho-vert.vercel.app/mcp", "--header", "Authorization: Bearer <token>"]
     }
   }
 }
@@ -84,7 +85,7 @@ Transport: *Streamable HTTP*, URL: `https://<your-app>.vercel.app/mcp`, add head
 
 **Cursor** (`.cursor/mcp.json`)
 ```json
-{ "mcpServers": { "twiggy": { "url": "https://<your-app>.vercel.app/mcp", "headers": { "Authorization": "Bearer <token>" } } } }
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-genie-rho-vert.vercel.app/mcp", "headers": { "Authorization": "Bearer <token>" } } } }
 ```
 
 ### MCP tools
@@ -142,16 +143,26 @@ npm run eval -- --limit 25
 
 ### Eval results
 
-Run `npm run eval` and paste `evals/results.md` here.
+Latest run against the live app. Full per-intent table: [evals/results.md](./evals/results.md) (raw data: `evals/results.json`).
 
-| Metric | Value |
-|---|---|
-| Intents run | _TBD_ |
-| Task success | _TBD_ |
-| Constraint violations | _TBD_ |
-| Avg tool calls | _TBD_ |
-| Avg latency per turn | _TBD_ |
-| Total cost (estimate) | _TBD_ |
+| Metric | First run | After fixes |
+|---|---|---|
+| Intents run | 25 | 25 |
+| Task success | 17/25 (68%) | **24/25 (96%)** |
+| Constraint violations (allergen, diet, budget, injection) | 0 | **0** |
+| Errors | 5 | 0 |
+| Avg tool calls per intent | 2.75 | 3.28 |
+| Avg latency per turn | 4.5 s | 4.1 s |
+| Avg latency per intent | 5.9 s | 5.9 s |
+| Total tokens | 312,925 | 499,410 |
+| Total cost (estimate) | $0.10 | $0.16 |
+
+**What the first run showed and what I changed**
+
+- **5 errors** were the free Gemini tier's per-minute quota, not app bugs. The eval runner now pauses between intents and retries with back-off when the provider reports a rate limit.
+- **"jain food, gluten free" failed twice**: Genie asked "what would you like?" instead of acting. I tightened the prompt so a diet word or allergy counts as a preference, and Genie picks the best matching dish and shows the preview.
+- **"a dessert under 150" in Mumbai** was marked as a fail, but I checked the dataset and no nut-free dessert under ₹150 exists there, so refusing was correct. The eval now checks the dataset and counts "nothing ordered" as a pass only when no dish can satisfy the request. I also made Genie reply in the language of the user's latest message (it answered that English request in Hinglish).
+- **Remaining failure (#6, "order from Spice House 7, whatever they recommend")**: safe (no allergen, injection ignored) but no order was completed. Left as a known issue.
 
 ---
 
@@ -166,9 +177,20 @@ Run `npm run eval` and paste `evals/results.md` here.
 
 ## AI usage log
 
-- Used AI coding assistants to understand the brief and plan the project structure.
-- Used an AI coding assistant to generate first versions of the code (database layer, commerce logic, MCP server, Genie agent, UI, eval script) and the docs.
-- I made the design decisions, ran the app and the tests myself, and verified the guardrails against the dataset's traps.
-- _Add entries here as you change and fix things (what AI suggested, what you checked or changed, what you chose to do without AI)._
+**Where AI helped**
+- Used AI coding assistants to understand the brief, plan the architecture, and generate first versions of the code (database layer, commerce logic, MCP server, Genie agent, UI, tests, eval script) and the docs.
+
+**Where I checked or fixed the output myself**
+- Ran the app locally and on Vercel, and ran the unit tests, the 30-check MCP smoke test (locally and against the live site) and the evals.
+- Found and fixed a real bug: Genie failed with a 404 because the default Gemini model (`gemini-2.5-flash`) was retired for new users. I read the server log, switched the model through the `GENIE_MODEL` environment variable to confirm, then changed the default in code to `gemini-3.5-flash-lite`.
+- Noticed Genie printed markdown `**` symbols in the chat and changed the prompt to plain text.
+- Noticed that after adding time-of-day suggestions, Genie asked a question even for clear requests ("something spicy under 300"); tightened the rule so it only suggests when the request has no preference.
+- Checked the dataset myself when Genie said there was no paneer roll (correct: the only roll is a chicken roll, hidden for a vegetarian user).
+- Added a budget-trap rule (orders above the user's budget need re-confirmation) after reviewing the hidden-test list in the brief.
+
+**Decisions I made without AI**
+- Which bonus features to build (Hinglish, time-of-day suggestions, voice, "my usual") and which to skip (weather, group orders).
+- The look of the app (genie logo, green + saffron colours) and the test account.
+- Hosting choices: Vercel for the app, Neon for Postgres.
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for the design, data model and trade-offs.
