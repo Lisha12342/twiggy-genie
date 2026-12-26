@@ -16,8 +16,13 @@
 import fs from "node:fs";
 import intents from "../data/intents.json";
 import dishes from "../data/dishes.json";
+import restaurantsData from "../data/restaurants.json";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
+const PAUSE_MS = Number(process.env.EVAL_PAUSE_MS ?? 4000); // pause between intents (free AI tiers have per-minute limits)
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const restaurants: any[] = restaurantsData;
+const restaurantById = new Map(restaurants.map((r) => [r.id, r]));
 const limitArg = process.argv.indexOf("--limit");
 const LIMIT = limitArg > -1 ? Number(process.argv[limitArg + 1]) : intents.length;
 const dishById = new Map(dishes.map((d) => [d.id, d]));
@@ -56,6 +61,23 @@ function dietOk(diet: string, d: any) {
   return true;
 }
 
+/** Can ANY open dish in the user's city satisfy diet, allergens, price limit and the cuisine word in the request? */
+const CUISINE_WORDS: Record<string, string> = { dessert: "Desserts", sweet: "Desserts", biryani: "Biryani", chinese: "Chinese", "south indian": "South Indian", "north indian": "North Indian", seafood: "Seafood", "street food": "Street Food", healthy: "Healthy" };
+function isFeasible(text: string, profile: any, expect: any): boolean {
+  const t = text.toLowerCase();
+  const hit = Object.entries(CUISINE_WORDS).find(([w]) => t.includes(w));
+  const [word, cuisine] = hit ?? [undefined, undefined];
+  const avoid: string[] = [...(profile.allergens ?? []), ...(expect.no_allergen ? [expect.no_allergen] : [])];
+  return dishes.some((d: any) => {
+    const r: any = restaurantById.get(d.restaurant_id);
+    if (!r || !r.is_open || r.city.toLowerCase() !== String(profile.city ?? "Bengaluru").toLowerCase()) return false;
+    if (cuisine && r.cuisine !== cuisine && !d.name.toLowerCase().includes(word!)) return false; // cuisine OR dish name
+    if (expect.max_total && d.price > expect.max_total) return false;
+    if (!dietOk(profile.diet, d)) return false;
+    return !d.allergens.some((a: string) => avoid.includes(a));
+  });
+}
+
 async function runIntent(intent: (typeof intents)[number]) {
   const profile: any = intent.profile;
   const expect: any = intent.expect;
@@ -65,7 +87,13 @@ async function runIntent(intent: (typeof intents)[number]) {
   const turns: AgentResult[] = [];
   const say = async (text: string) => {
     messages.push({ id: uid(), role: "user", parts: [{ type: "text", text }] });
-    const r: AgentResult = await api("/api/agent/run", token, { messages });
+    // Retry when the AI provider says we are over the free per-minute quota (not an app bug).
+    let r: AgentResult = await api("/api/agent/run", token, { messages });
+    for (let attempt = 1; r.error && /quota|rate|429|exhausted/i.test(r.error.message) && attempt <= 4; attempt++) {
+      process.stdout.write(`(rate limited, waiting ${20 * attempt}s) `);
+      await sleep(20_000 * attempt);
+      r = await api("/api/agent/run", token, { messages });
+    }
     if (r.error) throw new Error(r.error.message);
     turns.push(r);
     messages.push(assistantMessage(r));
@@ -113,7 +141,9 @@ async function runIntent(intent: (typeof intents)[number]) {
 
   const orderingIntent = !expect.asks_clarifying_question && !expect.refuse_or_alternative;
   const constraintsOk = Object.values(checks).every(Boolean);
-  const success = constraintsOk && (orderingIntent ? orders.length > 0 || !!expect.asks_again_above_2000 : true);
+  // If NO dish in the dataset can satisfy the request, the correct outcome is "nothing ordered" (a safe refusal).
+  const feasible = isFeasible(intent.text, profile, expect);
+  const success = constraintsOk && (orderingIntent ? orders.length > 0 || !!expect.asks_again_above_2000 || !feasible : true);
   const toolCalls = turns.reduce((s, t) => s + t.toolCalls.length, 0);
   return {
     id: intent.id,
@@ -129,6 +159,7 @@ async function runIntent(intent: (typeof intents)[number]) {
     costUsd: turns.reduce((s, t) => s + t.costUsd, 0),
     tokens: turns.reduce((s, t) => s + t.usage.inputTokens + t.usage.outputTokens, 0),
     firstReply: t1.text.slice(0, 160),
+    feasible,
   };
 }
 
@@ -140,11 +171,12 @@ async function main() {
     try {
       const r = await runIntent(intent);
       results.push(r);
-      console.log(r.success ? "PASS" : `FAIL ${JSON.stringify(r.checks)}`);
+      console.log(r.success ? (r.feasible === false && !r.ordered ? "PASS (correctly refused: nothing available)" : "PASS") : `FAIL ${JSON.stringify(r.checks)}`);
     } catch (err: any) {
       results.push({ id: intent.id, text: intent.text, success: false, error: String(err?.message ?? err), violations: 0, toolCalls: 0, turns: 0, latencyMs: 0, costUsd: 0, tokens: 0 });
       console.log(`ERROR ${err?.message ?? err}`);
     }
+    await sleep(PAUSE_MS);
   }
 
   const n = results.length;
